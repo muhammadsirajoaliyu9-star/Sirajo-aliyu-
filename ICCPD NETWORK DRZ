@@ -1,0 +1,531 @@
+name: iccpd_network drz
+description: ICCPD Network Social Platform
+
+publish_to: "none"
+
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # Firebase
+  firebase_core: ^3.15.1
+  firebase_auth: ^5.6.2
+  cloud_firestore: ^5.6.11
+  firebase_storage: ^12.4.9
+  firebase_messaging: ^15.2.9
+
+  # State Management
+  provider: ^6.1.5
+
+  # Images
+  image_picker: ^1.1.2
+
+  # Cache Images
+  cached_network_image: ^3.4.1
+
+  # Icons
+  flutter_svg: ^2.2.0
+
+  # Local Storage
+  shared_preferences: ^2.5.3
+
+  # Date
+  intl: ^0.20.2
+
+flutter:
+
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/icons/class UserModel {
+  final String uid;
+  final String fullName;
+  final String username;
+  final String email;
+  final String photoUrl;
+  final String bio;
+  final String country;
+  final bool verified;
+
+  UserModel({
+    required this.uid,
+    required this.fullName,
+    required this.username,
+    required this.email,
+    required this.photoUrl,
+    required this.bio,
+    required this.country,
+    required this.verified,
+  });
+
+  Map<String, dynamic> toMap() {
+    return {
+      'uid': uid,
+      'fullName': fullName,
+      'username': username,
+      'email': email,
+      'photoUrl': photoUrl,
+      'bio': bio,
+      'country': country,
+      'verified': verified,
+    };
+  }
+
+  factory UserModel.fromMap(Map<String, dynamic> map) {
+    return UserModel(
+      uid: map['uid'] ?? '',
+      fullName: map['fullName'] ?? '',
+      username: map['username'] ?? '',
+      email: map['email'] ?? '',
+      photoUrl: map['photoUrl'] ?? '',
+      bio: map['bio'] ?? '',
+      country: map['country'] ?? '',
+      verified: map['verified'] ?? false,
+    );class PostModel {
+  final String postId;
+  final String userId;
+  final String userName;
+  final String userPhoto;
+  final String caption;
+  final String imageUrl;
+  final String videoUrl;
+  final DateTime createdAt;
+  final int likes;
+  final int comments;
+
+  PostModel({
+    required this.postId,
+    required this.userId,
+    required this.userName,
+    required this.userPhoto,
+    required this.caption,
+    required this.imageUrl,
+    required this.videoUrl,
+    required this.createdAt,
+    required this.likes,
+    required this.comments,
+  });
+
+  Map<String, dynamic> toMap() {
+    return {
+      'postId': postId,
+      'userId': userId,
+      'userName': userName,
+      'userPhoto': userPhoto,
+      'caption': caption,
+      'imageUrl': imageUrl,
+      'videoUrl': videoUrl,
+      'createdAt': createdAt.toIso8601String(),
+      'likes': likes,
+      'comments': comments,
+    };
+  }
+
+  factory PostModel.fromMap(Map<String, dynamic> map) {
+    return PostModel(
+      postId: map['postId'] ?? '',
+      userId: map['userId'] ?? '',
+      userName: map['userName'] ?? '',
+      userPhoto: map['userPhoto'] ?? '',
+      caption: map['caption'] ?? '',
+      imageUrl: map['imageUrl'] ?? '',
+      videoUrl: map['videoUrl'] ?? '',
+      createdAt: DateTime.tryParse(map['createdAt'] ?? '') ?? DateTime.now(),
+      likes: map['likes'] ?? 0,
+      comments: map['comments'] ?? 0,
+    );class MessageModel {
+  final String messageId;
+  final String senderId;
+  final String receiverId;
+  final String message;
+  final String imageUrl;
+  final String voiceUrl;
+  final DateTime time;
+  final bool isSeen;
+
+  MessageModel({
+    required this.messageId,
+    required this.senderId,
+    required this.receiverId,
+    required this.message,
+    required this.imageUrl,
+    required this.voiceUrl,
+    required this.time,
+    required this.isSeen,
+  });
+
+  Map<String, dynamic> toMap() {
+    return {
+      "messageId": messageId,
+      "senderId": senderId,
+      "receiverId": receiverId,
+      "message": message,
+      "imageUrl": imageUrl,
+      "voiceUrl": voiceUrl,
+      "time": time.toIso8601String(),
+      "isSeen": isSeen,
+    };
+  }
+
+  factory MessageModel.fromMap(Map<String, dynamic> map) {
+    return MessageModel(
+      messageId: map["messageId"] ?? "",
+      senderId: map["senderId"] ?? "",
+      receiverId: map["receiverId"] ?? "",
+      message: map["message"] ?? "",
+      imageUrl: map["imageUrl"] ?? "",
+      voiceUrl: map["voiceUrl"] ?? "",
+      time: DateTime.tryParse(map["time"] ?? "") ?? DateTime.now(),
+      isSeen: map["isSeen"] ?? false,
+    );class CommentModel {
+  final String commentId;
+  final String postId;
+  final String userId;
+  final String userName;
+  final String userPhoto;
+  final String comment;
+  final DateTime createdAt;
+
+  CommentModel({
+    required this.commentId,
+    required this.postId,
+    required this.userId,
+    required this.userName,
+    required this.userPhoto,
+    required this.comment,
+    required this.createdAt,
+  });
+
+  Map<String, dynamic> toMap() {
+    return {
+      "commentId": commentId,
+      "postId": postId,
+      "userId": userId,
+      "userName": userName,
+      "userPhoto": userPhoto,
+      "comment": comment,
+      "createdAt": createdAt.toIso8601String(),
+    };
+  }
+
+  factory CommentModel.fromMap(Map<String, dynamic> map) {
+    return CommentModel(
+      commentId: map["commentId"] ?? "",
+      postId: map["postId"] ?? "",
+      userId: map["userId"] ?? "",
+      userName: map["userName"] ?? "",
+      userPhoto: map["userPhoto"] ?? "",
+      comment: map["comment"] ?? "",
+      createdAt: DateTime.tryParse(map["createdAt"] ?? "") ?? DateTime.now(),
+    );import 'package:firebase_auth/firebase_auth.dart';
+
+class AuthService {
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  // Current User
+  User? get currentUser => _auth.currentUser;
+
+  // Sign Up
+  Future<UserCredential> signUp({
+    required String email,
+    required String password,
+  }) async {
+    return await _auth.createUserWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+  }
+
+  // Login
+  Future<UserCredential> login({
+    required String email,
+    required String password,
+  }) async {
+    return await _auth.signInWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+  }
+
+  // Logout
+  Future<void> logout() async {
+    await _auth.signOut();
+  }
+
+  // Reset Password
+  Future<void> resetPassword(String email) async {
+    await _auth.sendPasswordResetEmail(email: email);
+  }
+}import 'package:cloud_firestore/cloud_firestore.dart';
+
+class FirestoreService {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  // USERS COLLECTION
+  final String usersCollection = "users";
+
+  // POSTS COLLECTION
+  final String postsCollection = "posts";
+
+  // Save User
+  Future<void> saveUser({
+    required String uid,
+    required String fullName,
+    required String email,
+  }) async {
+    await _firestore.collection(usersCollection).doc(uid).set({
+      "uid": uid,
+      "fullName": fullName,
+      "email": email,
+      "createdAt": FieldValue.serverTimestamp(),
+    });
+  }
+
+  // Create Post
+  Future<void> createPost({
+    required String postId,
+    required String uid,
+    required String caption,
+  }) async {
+    await _firestore.collection(postsCollection).doc(postId).set({
+      "postId": postId,
+      "uid": uid,
+      "caption": caption,
+      "likes": 0,
+      "comments": 0,
+      "createdAt": FieldValue.serverTimestamp(),
+    });
+  }
+
+  // Get Posts
+  Stream<QuerySnapshot> getPosts() {
+    return _firestore
+        .collection(postsCollection)
+        .orderBy("createdAt", descending: true)
+        .snapshots();
+  }
+
+  // Delete Post
+  Future<void> deletePost(String postId) async {
+    await _firestore
+        .collection(postsCollection)
+        .doc(postId)
+        .delete();
+  }import 'dart:io';
+import 'package:firebase_storage/firebase_storage.dart';
+
+class StorageService {
+  final FirebaseStorage _storage = FirebaseStorage.instance;
+
+  Future<String> uploadProfileImage({
+    required File imageFile,
+    required String userId,
+  }) async {
+    final ref = _storage
+        .ref()
+        .child("profile_images")
+        .child("$userId.jpg");
+
+    final uploadTask = await ref.putFile(imageFile);
+
+    return await uploadTask.ref.getDownloadURL();
+  }
+
+  Future<String> uploadPostImage({
+    required File imageFile,
+    required String postId,
+  }) async {
+    final ref = _storage
+        .ref()
+        .child("posts")
+        .child("$postId.jpg");
+
+    final uploadTask = await ref.putFile(imageFile);
+
+    return await uploadTask.ref.getDownloadURL();
+  }
+}import 'package:cloud_firestore/cloud_firestore.dart';
+
+class ChatService {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  // Send Message
+  Future<void> sendMessage({
+    required String senderId,
+    required String receiverId,
+    required String message,
+  }) async {
+    final chatId = _getChatId(senderId, receiverId);
+
+    await _firestore
+        .collection("chats")
+        .doc(chatId)
+        .collection("messages")
+        .add({
+      "senderId": senderId,
+      "receiverId": receiverId,
+      "message": message,
+      "createdAt": FieldValue.serverTimestamp(),
+      "isSeen": false,
+    });
+  }
+
+  // Receive Messages
+  Stream<QuerySnapshot> getMessages({
+    required String senderId,
+    required String receiverId,
+  }) {
+    final chatId = _getChatId(senderId, receiverId);
+
+    return _firestore
+        .collection("chats")
+        .doc(chatId)
+        .collection("messages")
+        .orderBy("createdAt")
+        .snapshots();
+  }
+
+  // Create a consistent chat ID
+  String _getChatId(String user1, String user2) {
+    return (user1.compareTo(user2) < 0)
+        ? "${user1}_$user2"
+        : "${user2}_$user1";
+  }
+}import 'package:cloud_firestore/cloud_firestore.dart';
+
+class LikeService {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  Future<void> likePost({
+    required String postId,
+    required String userId,
+  }) async {
+    final likeRef = _firestore
+        .collection("posts")
+        .doc(postId)
+        .collection("likes")
+        .doc(userId);
+
+    final likeDoc = await likeRef.get();
+
+    if (likeDoc.exists) {
+      await likeRef.delete();
+
+      await _firestore.collection("posts").doc(postId).update({
+        "likes": FieldValue.increment(-1),
+      });
+    } else {
+      await likeRef.set({
+        "userId": userId,
+        "likedAt": FieldValue.serverTimestamp(),
+      });
+
+      await _firestore.collection("posts").doc(postId).update({
+        "likes": FieldValue.increment(1),
+      });
+    }
+  }
+
+  Stream<bool> isLiked({
+    required String postId,
+    required String userId,
+  }) {
+    return _firestore
+        .collection("posts")
+        .doc(postId)
+        .collection("likes")
+        .doc(userId)
+        .snapshots()
+        .map((doc) => doc.exists);
+  }
+}import 'package:cloud_firestore/cloud_firestore.dart';
+
+class CommentService {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  Future<void> addComment({
+    required String postId,
+    required String userId,
+    required String userName,
+    required String comment,
+  }) async {
+    await _firestore
+        .collection("posts")
+        .doc(postId)
+        .collection("comments")
+        .add({
+      "userId": userId,
+      "userName": userName,
+      "comment": comment,
+      "createdAt": FieldValue.serverTimestamp(),
+    });
+
+    await _firestore.collection("posts").doc(postId).update({
+      "comments": FieldValue.increment(1),
+    });
+  }
+
+  Stream<QuerySnapshot> getComments(String postId) {
+    return _firestore
+        .collection("posts")
+        .doc(postId)
+        .collection("comments")
+        .orderBy("createdAt")
+        .snapshots();
+  }
+}import 'package:cloud_firestore/cloud_firestore.dart';
+
+class NotificationService {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  Future<void> sendNotification({
+    required String receiverId,
+    required String senderId,
+    required String title,
+    required String body,
+  }) async {
+    await _firestore
+        .collection("users")
+        .doc(receiverId)
+        .collection("notifications")
+        .add({
+      "senderId": senderId,
+      "title": title,
+      "body": body,
+      "isRead": false,
+      "createdAt": FieldValue.serverTimestamp(),
+    });
+  }
+
+  Stream<QuerySnapshot> getNotifications(String userId) {
+    return _firestore
+        .collection("users")
+        .doc(userId)
+        .collection("notifications")
+        .orderBy("createdAt", descending: true)
+        .snapshots();
+  }
+
+  Future<void> markAsRead(
+    String userId,
+    String notificationId,
+  ) async {
+    await _firestore
+        .collection("users")
+        .doc(userId)
+        .collection("notifications")
+        .doc(notificationId)
+        .update({
+      "isRead": true,
+    });
+  }
+}
+
